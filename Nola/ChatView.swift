@@ -12,6 +12,7 @@ struct ChatView: View {
     var chatViewModel: ChatViewModel
 
     @State private var draft = ""
+    @State private var showModelBrowser = false
     @FocusState private var isInputFocused: Bool
 
     private var sortedMessages: [Message] { conversation.sortedMessages }
@@ -174,6 +175,17 @@ struct ChatView: View {
             Text(emptyStateMessage)
                 .font(.title3)
                 .foregroundStyle(.secondary)
+
+            if case .idle = mlxService.loadState {
+                Button(modelManager.mlxModels.isEmpty ? "Download a Model…" : "Browse Models…") {
+                    showModelBrowser = true
+                }
+                .buttonStyle(.glassProminent)
+                .padding(.top, 4)
+            }
+        }
+        .sheet(isPresented: $showModelBrowser) {
+            ModelBrowserSheet()
         }
     }
 
@@ -211,9 +223,12 @@ struct ChatView: View {
         try? modelContext.save()
         draft = ""
 
-        let supportsThinking = mlxService.activeModelId
-            .flatMap { id in modelManager.mlxModels.first { $0.id == id } }?
-            .supportsThinking ?? false
+        // Expect thinking output only if the model will actually think this run:
+        // always-on models always do; controllable models only when the toggle is on.
+        let model = mlxService.activeModelId
+            .flatMap { id in modelManager.mlxModels.first { $0.id == id } }
+        let supportsThinking = (model?.supportsThinking ?? false)
+            && (chatViewModel.thinkingEnabled || !(model?.thinkingControllable ?? false))
 
         chatViewModel.send(
             message: trimmed,

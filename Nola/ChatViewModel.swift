@@ -260,8 +260,9 @@ final class ChatViewModel {
             return
         }
 
-        // No </think> yet — if the model supports thinking, stream thinking content live
-        if modelSupportsThinking {
+        // No </think> yet — stream thinking live if we expect it, or the model
+        // emitted a <think> tag anyway (e.g. thinking toggled off but model ignored it)
+        if modelSupportsThinking || rawAccumulator.hasPrefix("<think>") {
             if !isInThinkingPhase {
                 isInThinkingPhase = true
                 isThinking = true

@@ -169,6 +169,7 @@ final class MCPService {
         let result = Self.extractResultText(from: content)
         if isError == true {
             mcpLog.warning("Tool \(name) returned error: \(result)")
+            return "Tool call failed — fix the input and call the tool again.\n\(result)"
         }
         return result
     }

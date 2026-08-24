@@ -107,6 +107,11 @@ struct ContentView: View {
     }
 
     private func newChat() {
+        // Reuse an existing empty chat instead of piling up new ones
+        if let existing = conversations.first(where: { $0.messages.isEmpty && !$0.isDeleted }) {
+            selectedConversation = existing
+            return
+        }
         let conversation = Conversation()
         modelContext.insert(conversation)
         try? modelContext.save()
